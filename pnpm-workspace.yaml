@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  "@swc/core": true
+  bcrypt: true
+  esbuild: true
+  prisma: true
+  sharp: false
+syncInjectedDepsAfterScripts:
+  - build
+injectWorkspacePackages: false
+preferWorkspacePackages: true

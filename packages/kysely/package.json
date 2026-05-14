@@ -1,0 +1,11 @@
+{
+  "name": "@makersaigon/kysely",
+  "version": "0.0.0",
+  "private": true,
+  "main": "index.ts",
+  "dependencies": {
+    "@makersaigon/prisma": "workspace:*",
+    "kysely": "*",
+    "pg": "*"
+  }
+}

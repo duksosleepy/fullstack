@@ -1,9 +1,8 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
-import { prisma } from "../lib/prisma";
+import { prisma } from "@makersaigon/prisma";
 
-// ── スキーマ定義 ──────────────────────────────────────
 export const productCreateSchema = z.object({
   name:        z.string().min(1, "商品名は必須です"),
   description: z.string().optional(),
@@ -17,10 +16,8 @@ export const productUpdateSchema = productCreateSchema.partial().extend({
   name: z.string().min(1, "商品名は必須です").optional(),
 });
 
-// ── ルート定義 ────────────────────────────────────────
 const products = new Hono()
 
-  // 一覧取得
   .get("/", async (c) => {
     const rows = await prisma.product.findMany({
       orderBy: { createdAt: "desc" },
@@ -32,7 +29,6 @@ const products = new Hono()
     return c.json(rows);
   })
 
-  // 1件取得
   .get("/:id", async (c) => {
     const id = Number(c.req.param("id"));
     const product = await prisma.product.findUnique({
@@ -46,7 +42,6 @@ const products = new Hono()
     return c.json(product, 200);
   })
 
-  // 登録
   .post("/", zValidator("json", productCreateSchema), async (c) => {
     const data = c.req.valid("json");
     const product = await prisma.product.create({
@@ -62,7 +57,6 @@ const products = new Hono()
     return c.json(product, 201);
   })
 
-  // 更新
   .patch("/:id", zValidator("json", productUpdateSchema), async (c) => {
     const id   = Number(c.req.param("id"));
     const data = c.req.valid("json");
@@ -80,7 +74,6 @@ const products = new Hono()
     return c.json(product);
   })
 
-  // 削除
   .delete("/:id", async (c) => {
     const id = Number(c.req.param("id"));
     await prisma.product.delete({ where: { id } });

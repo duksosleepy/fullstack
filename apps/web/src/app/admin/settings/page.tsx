@@ -1,5 +1,5 @@
 import { Header } from "@/app/admin/_components/header";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@makersaigon/ui";
 import { AccountSection } from "./_components/account-section";
 import { UsersSection } from "./_components/users-section";
 

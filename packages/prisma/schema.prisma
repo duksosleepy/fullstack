@@ -1,0 +1,502 @@
+// This is your Prisma Schema file
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider        = "prisma-client"
+  previewFeatures = ["views"]
+  output          = "./generated"
+}
+
+generator zod {
+  provider                 = "zod-prisma-types"
+  output                   = "./zod"
+  useMultipleFiles         = true
+  createInputTypes         = false
+  addIncludeType           = false
+  addSelectType            = false
+  validateWhereUniqueInput = false
+  prismaClientPath         = "../generated/client"
+}
+
+generator kysely {
+  provider = "prisma-kysely"
+  output   = "./types"
+  fileName = "kysely.ts"
+}
+
+// Temporarily commented out - ts-node config issue
+// generator enums {
+//   provider = "ts-node --transpile-only ./enum-generator.ts"
+// }
+
+generator json {
+  provider = "prisma-json-types-generator"
+  allowAny = false
+}
+
+// ============================================
+// AUTHENTICATION & USERS
+// ============================================
+
+model User {
+  id            String  @id @default(cuid())
+  email         String  @unique
+  username      String  @unique
+  emailVerified Boolean @default(false)
+
+  passwordHash String?
+
+  firstName String?
+  lastName  String?
+  avatarUrl String?
+
+  metadata Json? /// [UserMetadata]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  oauthAccounts  OAuthAccount[]
+  sessions       Session[]
+  apiKeys        ApiKey[]
+  projects       Project[]
+  projectMembers ProjectMember[]
+  teamMembers    TeamMember[]
+  auditLogs      AuditLog[]
+  profile        Profile?
+  printOrders    PrintOrder[]
+  pcbOrders      PcbOrder[]
+  rateLimit      UserRateLimit?
+
+  @@index([email])
+  @@index([username])
+}
+
+model OAuthAccount {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  provider       String // "google", "github"
+  providerUserId String // User ID from OAuth provider
+  accessToken    String?
+  refreshToken   String?
+  expiresAt      DateTime?
+
+  // Provider profile data
+  providerEmail  String?
+  providerName   String?
+  providerAvatar String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@index([provider])
+}
+
+model Session {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  token     String   @unique
+  expiresAt DateTime
+
+  // Session metadata
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+// ============================================
+// API KEYS
+// ============================================
+
+model ApiKey {
+  id     String @id @default(cuid())
+  name   String
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Security - never store plain key, only hash
+  keyHash   String @unique
+  keyPrefix String // e.g., "mk_..." for display
+
+  // Usage tracking
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([keyHash])
+}
+
+// ============================================
+// PROJECTS
+// ============================================
+
+model Project {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+
+  // Owner
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  // Settings
+  isPublic Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  members ProjectMember[]
+  teams   Team[]
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model ProjectMember {
+  id String @id @default(cuid())
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role ProjectRole @default(VIEWER)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
+}
+
+enum ProjectRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+// ============================================
+// TEAMS (within projects)
+// ============================================
+
+model Team {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String
+  description String?
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  members TeamMember[]
+
+  @@unique([projectId, slug])
+  @@index([projectId])
+}
+
+model TeamMember {
+  id String @id @default(cuid())
+
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role TeamRole @default(MEMBER)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([teamId, userId])
+  @@index([teamId])
+  @@index([userId])
+}
+
+enum TeamRole {
+  LEAD
+  MEMBER
+}
+
+// ============================================
+// RATE LIMITING (Per User AND Per IP)
+// ============================================
+
+model UserRateLimit {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Limits (requests per minute)
+  readLimit  Int @default(600)
+  writeLimit Int @default(200)
+  apiLimit   Int @default(100)
+
+  // Current window tracking
+  requestCount    Int      @default(0)
+  lastRequestAt   DateTime @default(now())
+  windowResetAt   DateTime @default(now())
+  consecutiveHits Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model IpRateLimit {
+  id String @id @default(cuid())
+
+  ipAddress String @unique
+
+  // Limits (requests per minute) - more restrictive for anonymous IPs
+  readLimit  Int @default(300)
+  writeLimit Int @default(100)
+  apiLimit   Int @default(50)
+
+  // Current window tracking
+  requestCount    Int      @default(0)
+  lastRequestAt   DateTime @default(now())
+  windowResetAt   DateTime @default(now())
+  consecutiveHits Int      @default(0)
+
+  // Blocking
+  isBlocked     Boolean   @default(false)
+  blockedUntil  DateTime?
+  blockedReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ipAddress])
+  @@index([isBlocked])
+}
+
+// ============================================
+// AUDIT LOGS
+// ============================================
+
+model AuditLog {
+  id String @id @default(cuid())
+
+  // Actor (who performed the action)
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Action details
+  action     String // e.g., "user.created", "project.deleted", "api_key.used"
+  resource   String // e.g., "user", "project", "api_key"
+  resourceId String?
+
+  // Context
+  metadata  Json? /// [AuditLogMetadata]
+  ipAddress String?
+  userAgent String?
+
+  // Result
+  success Boolean @default(true)
+  error   String?
+
+  // When
+  timestamp DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+  @@index([timestamp])
+}
+
+// ============================================
+// USER PROFILE
+// ============================================
+
+model Profile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Personal Information
+  fullName String?
+  phone    String?
+
+  // Address
+  addressLine1 String?
+  addressLine2 String?
+  ward         String?
+  district     String?
+  city         String?
+  province     String?
+  postalCode   String?
+  country      String?
+
+  // Business Information
+  companyName String?
+  taxCode     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ============================================
+// ORDERS
+// ============================================
+
+model PrintOrder {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // File Information
+  fileName String
+  filePath String
+  fileSize BigInt?
+
+  // Print Settings
+  material String @default("PLA")
+  color    String @default("Trắng")
+  infill   Int    @default(20)
+  quality  String @default("standard")
+  quantity Int    @default(1)
+
+  // Dimensions
+  dimensionsX Decimal?
+  dimensionsY Decimal?
+  dimensionsZ Decimal?
+
+  // Order Details
+  estimatedPrice Decimal?
+  notes          String?
+  status         String   @default("pending")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PcbOrder {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // File Information
+  fileName String
+  filePath String
+  fileSize BigInt?
+
+  // Board Specifications
+  boardWidth    Decimal?
+  boardHeight   Decimal?
+  layers        Int      @default(2)
+  quantity      Int      @default(5)
+  thickness     Decimal  @default(1.6)
+  color         String   @default("Green")
+  surfaceFinish String   @default("HASL")
+  copperWeight  String   @default("1oz")
+  minTrace      String   @default("6/6mil")
+
+  // Order Details
+  estimatedPrice Decimal?
+  notes          String?
+  status         String   @default("pending")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ============================================
+// SHOP / ADMIN
+// ============================================
+
+model AdminUser {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique @db.VarChar(255)
+  password  String   @db.VarChar(255)
+  name      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("admin_users")
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique @db.VarChar(100)
+  sortOrder Int       @default(0) @map("sort_order") @db.SmallInt
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  categoryId  Int      @map("category_id") @db.Integer
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  price       Int?
+  stock       Int?
+  published   Boolean  @default(false)
+  sortOrder   Int      @default(0) @map("sort_order") @db.SmallInt
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  category Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images   ProductImage[]
+
+  @@map("products")
+}
+
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  productId Int      @map("product_id") @db.Integer
+  imageUrl  String   @map("image_url") @db.VarChar(2083)
+  altText   String?  @map("alt_text") @db.VarChar(255)
+  sortOrder Int      @default(0) @map("sort_order") @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}

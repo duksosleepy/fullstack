@@ -1,7 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
-import { prisma } from "../lib/prisma";
+import { prisma } from "@makersaigon/prisma";
 
 const categorySchema = z.object({
   name: z.string().min(1, { message: "カテゴリ名は必須です" }),
@@ -10,7 +10,6 @@ const categorySchema = z.object({
 
 const categories = new Hono()
 
-  // 一覧取得
   .get("/", async (c) => {
     const rows = await prisma.category.findMany({
       orderBy: { sortOrder: "asc" },
@@ -23,7 +22,6 @@ const categories = new Hono()
     return c.json(rows, 200);
   })
 
-  // 登録
   .post("/", zValidator("json", categorySchema), async (c) => {
     const data = c.req.valid("json");
     const exists = await prisma.category.findUnique({
@@ -35,7 +33,6 @@ const categories = new Hono()
     return c.json(category, 201);
   })
 
-  // 更新
   .patch("/:id", zValidator("json", categorySchema.partial()), async (c) => {
     const id = Number(c.req.param("id"));
     const data = c.req.valid("json");
@@ -43,7 +40,6 @@ const categories = new Hono()
     return c.json(category, 200);
   })
 
-  // 削除
   .delete("/:id", async (c) => {
     const id = Number(c.req.param("id"));
     const count = await prisma.product.count({ where: { categoryId: id } });

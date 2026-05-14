@@ -1,5 +1,28 @@
 {
-  "name": "hono-nextjs-ec-demo",
-  "private": true,
-  "workspaces": ["apps/*"]
+  "name": "",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "author": "duksosleepy",
+  "license": "ISC",
+  "bugs": {
+    "url": ""
+  },
+  "homepage": "",
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@11.0.4",
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ]
+  }
 }

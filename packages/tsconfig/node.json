@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schema.org/draft-07/schema#",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2023"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve"
+  }
+}

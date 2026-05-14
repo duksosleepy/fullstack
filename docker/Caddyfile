@@ -1,0 +1,67 @@
+(common_tls) {
+    tls /etc/caddy/lug_center_cert.crt /etc/caddy lug_center_private_key.key {
+        ciphers TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+        curves x25519 secp256r1 secp384r1
+    }
+}
+
+makersaigon.com {
+        import common_tls
+
+        header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+        reverse_proxy localhost:3002 {
+                header_up Host {host}
+                header_up X-Real-IP {remote_host}
+                header_up X-Forwarded-For {remote_host}
+                header_up X-Forwarded-Proto {scheme}
+        }
+        header {
+                -Server
+                -X-Powered-By
+                X-Content-Type-Options "nosniff"
+                X-Frame-Options "SAMEORIGIN"
+                Referrer-Policy "strict-origin-when-cross-origin"
+                X-XSS-Protection "1; mode=block"
+        }
+}
+
+workspace.makersaigon.com {
+    import common_tls
+    @git path /.git*
+    respond @git 403
+
+    @static path /web/static/*
+    handle @static {
+        reverse_proxy http://localhost:10019
+        header Cache-Control "public, max-age=864000"
+    }
+
+    handle /longpolling* {
+        reverse_proxy http://localhost:20019 {
+            header_up Host {host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    @websocket {
+            path /websocket*
+    }
+    handle @websocket {
+            reverse_proxy http://localhost:20019 {
+                    header_up Connection "Upgrade"
+                    header_up Upgrade {http.request.header.Upgrade}
+            }
+    }
+
+    handle {
+        reverse_proxy http://localhost:10019 {
+            header_up Host {host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}

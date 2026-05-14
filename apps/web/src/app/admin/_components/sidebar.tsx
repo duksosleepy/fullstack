@@ -1,13 +1,13 @@
 "use client";
 
-import { Separator } from "@/components/ui/separator";
 import {
+  cn,
+  Separator,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+} from "@makersaigon/ui";
 import {
   ExternalLink,
   ImageIcon,

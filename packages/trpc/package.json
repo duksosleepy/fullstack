@@ -1,0 +1,33 @@
+{
+  "name": "@makersaigon/trpc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./server/index.ts",
+    "./server/onErrorHandler": "./server/onErrorHandler.ts",
+    "./server/routers": "./server/routers/_app.ts",
+    "./server/routers/publicViewer/auth/_router": "./server/routers/publicViewer/auth/_router.ts",
+    "./server/routers/viewer/users/_router": "./server/routers/viewer/users/_router.ts",
+    "./server/routers/viewer/profiles/_router": "./server/routers/viewer/profiles/_router.ts",
+    "./server/routers/viewer/print-orders/_router": "./server/routers/viewer/print-orders/_router.ts",
+    "./server/routers/viewer/pcb-orders/_router": "./server/routers/viewer/pcb-orders/_router.ts",
+    "./react": "./react/index.ts"
+  },
+  "dependencies": {
+    "@makersaigon/lib": "workspace:*",
+    "@makersaigon/prisma": "workspace:*",
+    "@makersaigon/features": "workspace:*",
+    "@trpc/server": "^11.17.0",
+    "bcryptjs": "^3.0.3",
+    "@trpc/client": "^11.17.0",
+    "@trpc/react-query": "^11.17.0",
+    "@tanstack/react-query": "^5.100.9",
+    "superjson": "^2.2.6",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
+  }
+}

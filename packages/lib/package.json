@@ -1,0 +1,51 @@
+{
+  "name": "@makersaigon/lib",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./utils": "./src/utils/index.ts",
+    "./constants": "./src/constants/index.ts",
+    "./hooks": "./src/hooks/index.ts",
+    "./types": "./src/types/index.ts",
+    "./auth": "./src/auth/index.ts",
+    "./crypto": "./src/crypto/index.ts",
+    "./date-time": "./src/date-time/index.ts",
+    "./validation": "./src/validation/index.ts",
+    "./security": "./src/security/index.ts",
+    "./file-upload": "./src/file-upload/index.ts",
+    "./calendar": "./src/calendar/index.ts",
+    "./dto": "./src/dto/index.ts",
+    "./errors": "./errors.ts",
+    "./errorCodes": "./errorCodes.ts",
+    "./http-error": "./http-error.ts",
+    "./logger": "./src/logger/index.ts",
+    "./server-only": "./src/server-only/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@makersaigon/dayjs": "workspace:*",
+    "@makersaigon/prisma": "workspace:*",
+    "@trpc/server": "^11.17.0",
+    "bcryptjs": "^3.0.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "ipaddr.js": "^2.4.0",
+    "pino": "^10.3.1",
+    "pino-pretty": "^13.1.3",
+    "tailwind-merge": "^3.5.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@makersaigon/tsconfig": "workspace:*",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
+  }
+}

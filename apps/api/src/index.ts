@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { prisma } from "./lib/prisma";
+import { prisma } from "@makersaigon/prisma";
 import adminUsers from "./routes/admin-users";
 import categories from "./routes/categories";
 import products from "./routes/products";
@@ -15,13 +15,11 @@ app.get("/", async (c) => {
   return c.json(categories);
 });
 
-// 商品ルート
 const routes = app
   .route("/categories", categories)
   .route("/products", products)
   .route("/admin-users", adminUsers);
 
-// RPC用に型をエクスポート
 export type AppType = typeof routes;
 
 export default {

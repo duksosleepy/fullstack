@@ -1,0 +1,7 @@
+# Generated files
+/generated
+/zod
+/enums
+
+# Kysely types are generated in ../kysely
+node_modules

@@ -2,7 +2,7 @@ import { zValidator } from "@hono/zod-validator";
 import bcrypt from "bcryptjs";
 import { Hono } from "hono";
 import { z } from "zod";
-import { prisma } from "../lib/prisma";
+import { prisma } from "@makersaigon/prisma";
 
 export const adminUserCreateSchema = z.object({
   email: z.email({ message: "正しいメールアドレスを入力してください" }),
@@ -12,7 +12,6 @@ export const adminUserCreateSchema = z.object({
 
 const adminUsers = new Hono()
 
-  // 一覧取得
   .get("/", async (c) => {
     const users = await prisma.adminUser.findMany({
       orderBy: { createdAt: "asc" },
@@ -27,7 +26,6 @@ const adminUsers = new Hono()
     return c.json(users, 200);
   })
 
-  // 登録
   .post("/", zValidator("json", adminUserCreateSchema), async (c) => {
     const { email, password, name } = c.req.valid("json");
 
@@ -51,7 +49,6 @@ const adminUsers = new Hono()
     return c.json(user, 201);
   })
 
-  // 削除
   .delete("/:id", async (c) => {
     const id = Number(c.req.param("id"));
 

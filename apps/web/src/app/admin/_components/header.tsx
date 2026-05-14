@@ -1,5 +1,4 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge, Button } from "@makersaigon/ui";
 import { Bell } from "lucide-react";
 
 interface HeaderProps {

@@ -1,17 +1,17 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
+  Button,
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+  Switch,
+  Textarea,
+} from "@makersaigon/ui";
 import { client } from "@/lib/api-client";
 import type { InferResponseType } from "hono/client";
 import { ImageOff, Loader2, Upload, X } from "lucide-react";

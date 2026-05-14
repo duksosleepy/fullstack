@@ -1,5 +1,4 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge, Card, CardContent, CardHeader, CardTitle } from "@makersaigon/ui";
 import { ImageIcon, Package, Tag, TrendingUp } from "lucide-react";
 import { Header } from "./_components/header";
 
